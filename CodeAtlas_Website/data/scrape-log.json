@@ -1,13 +1,13 @@
 {
-  "last_run": "2026-12-01T22:55:59.989102+00:00",
+  "last_run": "2026-12-03T04:04:51.867527+00:00",
   "companies_configured": 49,
   "companies_checked": 39,
-  "newly_discovered": 2296,
+  "newly_discovered": 1596,
   "request_or_parse_errors": 2,
   "failed_companies": [
     "Cursor",
     "Browserbase"
   ],
-  "jobs_retained": 6124,
-  "jobs_with_description": 6124
+  "jobs_retained": 6105,
+  "jobs_with_description": 6105
 }
