@@ -22,7 +22,7 @@ export default function Verify() {
       </div>
       <h1 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.3rem)', margin: '6px 0 8px' }}>Verify a credential</h1>
       <p style={{ color: 'var(--muted)', maxWidth: '56em' }}>
-        Enter the credential code printed on an AI Atlas certificate. This build verifies credentials issued and stored in
+        Enter the credential code printed on an Kinetiq certificate. This build verifies credentials issued and stored in
         this browser; the production service verifies them from a server-side register.
       </p>
 
@@ -35,7 +35,7 @@ export default function Verify() {
             <input
               type="text"
               value={code}
-              placeholder="CFT-AI-201-XXXXXXX"
+              placeholder="KNQ-AI-201-XXXXXXX"
               onChange={(e) => {
                 setCode(e.target.value);
                 setChecked(false);
@@ -86,7 +86,7 @@ export default function Verify() {
       <div className="card prose" style={{ marginTop: 16 }}>
         <h3>How verification works here</h3>
         <p>
-          The original AI Atlas verifies certificates against a server-side register after an email-verified, proctored
+          The original Kinetiq verifies certificates against a server-side register after an email-verified, proctored
           exam. That backend is proprietary and is not publicly available, so this recreation issues a deterministic
           credential code from the exam, your name, your score and the issue time, and stores the attempt in this browser.
           The code is reproducible from the attempt data, but cross-device verification needs a backend to share results.

@@ -19,7 +19,7 @@ export default function ExamList() {
       <div className="exam-hero">
         <div className="concept-head" style={{ justifyContent: 'center' }}>
           <Icon name="award" size={15} style={{ color: 'var(--accent-strong)' }} />
-          <span className="eyebrow">AI Atlas Certification</span>
+          <span className="eyebrow">Kinetiq Certification</span>
         </div>
         <h1>Prove what you&apos;ve learned. Earn a professional certificate.</h1>
         <p>

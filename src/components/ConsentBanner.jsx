@@ -16,9 +16,8 @@ export default function ConsentBanner() {
     <div className="consent" role="dialog" aria-label="Cookie consent">
       <span className="consent-icon"><Icon name="shield" size={19} /></span>
       <p>
-        <strong>We value your privacy.</strong> AI Atlas stores your theme and lesson progress in this browser only. No
-        analytics or advertising cookies are set by this build. Learn more at{' '}
-        <a href="https://codefirsttech.ai" target="_blank" rel="noreferrer">codefirsttech.ai</a>.
+        <strong>We value your privacy.</strong> Kinetiq stores your theme and lesson progress in this browser only. No
+        analytics or advertising cookies are set by this build, and nothing leaves your device.
       </p>
       <div className="consent-actions">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => decide('declined')}>

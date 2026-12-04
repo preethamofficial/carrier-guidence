@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
-import BrandMark from './Avatar.jsx';
+import { LogoMark } from './Logo.jsx';
 import { href, navigate } from '../lib/router.js';
 
 const navItems = [
   { id: 'learn', label: 'Learn', to: '/', icon: 'home' },
-  { id: 'stories', label: 'Stories', to: '/stories', icon: 'book', badge: 'NEW' },
-  { id: 'playground', label: 'Playground', icon: 'grid', menu: true },
-  { id: 'exam', label: 'Certification', to: '/exam', icon: 'award' },
-  { id: 'kevvutest', label: 'KevvuTest', to: '/kevvutest', icon: 'quiz', badge: 'NEW' },
+  { id: 'stories', label: 'Stories', to: '/stories', icon: 'book' },
+  { id: 'playground', label: 'Design Lab', icon: 'grid', menu: true },
+  { id: 'exam', label: 'Certifications', to: '/exam', icon: 'award' },
+  { id: 'certificates', label: 'Credentials', to: '/certificates', icon: 'shield' },
+  { id: 'kevvutest', label: 'Practice', to: '/kevvutest', icon: 'quiz' },
 ];
 
 export default function Header({ active, onAppearance }) {
   const [menu, setMenu] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
   const ref = useRef(null);
 
   useEffect(() => {
@@ -23,14 +25,21 @@ export default function Header({ active, onAppearance }) {
     return () => document.removeEventListener('mousedown', close);
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className="topbar">
+    <header className={`topbar ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="topbar-inner">
-        <a className="brand" href={href('/')} aria-label="AI Atlas home">
-          <span className="brand-mark"><BrandMark size={40} /></span>
+        <a className="brand" href={href('/')} aria-label="Kinetiq home">
+          <span className="brand-mark"><LogoMark size={38} glow /></span>
           <span className="brand-text">
-            <span className="brand-title">AI Atlas</span>
-            <span className="brand-sub">by Code First Technologies</span>
+            <span className="brand-title">Kinetiq</span>
+            <span className="brand-sub">Engineering intelligence</span>
           </span>
         </a>
 
@@ -58,18 +67,12 @@ export default function Header({ active, onAppearance }) {
               >
                 <Icon name={item.icon} size={16} />
                 {item.label}
-                {item.badge && <span className="nav-badge">{item.badge}</span>}
               </a>
             ),
           )}
         </nav>
 
         <div className="topbar-right" ref={ref}>
-          <a className="text-link" href="https://codefirsttech.ai" target="_blank" rel="noreferrer">
-            <Icon name="globe" size={15} />
-            codefirsttech.ai
-            <Icon name="external" size={12} />
-          </a>
           <button type="button" className="text-link" onClick={onAppearance} aria-haspopup="dialog">
             <Icon name="palette" size={15} />
             Appearance
@@ -102,11 +105,11 @@ export default function Header({ active, onAppearance }) {
 
 export function MobileNav({ active }) {
   const items = [
-    { id: 'learn', label: 'Home', to: '/', icon: 'home' },
+    { id: 'learn', label: 'Learn', to: '/', icon: 'home' },
     { id: 'stories', label: 'Stories', to: '/stories', icon: 'book' },
     { id: 'playground', label: 'Design', to: '/playground/azure', icon: 'grid' },
     { id: 'exam', label: 'Exams', to: '/exam', icon: 'award' },
-    { id: 'kevvutest', label: 'Practice', to: '/kevvutest', icon: 'quiz' },
+    { id: 'certificates', label: 'Creds', to: '/certificates', icon: 'shield' },
   ];
   return (
     <nav className="mobile-nav" aria-label="App navigation">

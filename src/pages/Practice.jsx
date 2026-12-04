@@ -69,7 +69,7 @@ export default function Practice() {
       <div className="page-narrow">
         <div className="concept-head">
           <Icon name="quiz" size={15} style={{ color: 'var(--accent-strong)' }} />
-          <span className="eyebrow">KevvuTest · Practice arena</span>
+          <span className="eyebrow">Practice Studio · Practice arena</span>
         </div>
         <h1 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.3rem)', margin: '6px 0 8px' }}>Practise without the clock</h1>
         <p style={{ color: 'var(--muted)', maxWidth: '58em' }}>

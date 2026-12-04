@@ -24,6 +24,7 @@ export default function Stage({ lesson, step, stepIndex, mode, onZoomChange, chi
   const [userZoom, setUserZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  const [focus, setFocus] = useState(null);
   const dragRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -39,7 +40,12 @@ export default function Stage({ lesson, step, stepIndex, mode, onZoomChange, chi
   useEffect(() => {
     setPan({ x: 0, y: 0 });
     setUserZoom(1);
+    setFocus(null);
   }, [lesson.id]);
+
+  useEffect(() => {
+    setFocus(null);
+  }, [stepIndex]);
 
   const nodes = useMemo(() => {
     const cast = lesson.cast || {};
@@ -175,7 +181,7 @@ export default function Stage({ lesson, step, stepIndex, mode, onZoomChange, chi
         onWheel={onWheel}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
-          dragRef.current = { x: e.clientX, y: e.clientY, pan };
+          dragRef.current = { x: e.clientX, y: e.clientY, pan, moved: 0, node: e.target.closest?.('.node') || null };
           setDragging(true);
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
@@ -183,11 +189,17 @@ export default function Stage({ lesson, step, stepIndex, mode, onZoomChange, chi
           if (!dragRef.current) return;
           const dx = e.clientX - dragRef.current.x;
           const dy = e.clientY - dragRef.current.y;
+          dragRef.current.moved = Math.max(dragRef.current.moved || 0, Math.hypot(dx, dy));
           setPan({ x: dragRef.current.pan.x + dx, y: dragRef.current.pan.y + dy });
         }}
-        onPointerUp={() => {
+        onPointerUp={(e) => {
+          const moved = dragRef.current?.moved || 0;
+          const node = dragRef.current?.node || null;
           dragRef.current = null;
           setDragging(false);
+          if (moved < 5) {
+            setFocus(node ? { label: node.dataset.label, sub: node.dataset.sub, kind: node.dataset.kind } : null);
+          }
         }}
         onPointerCancel={() => {
           dragRef.current = null;
@@ -247,7 +259,7 @@ export default function Stage({ lesson, step, stepIndex, mode, onZoomChange, chi
           <FlowDots flows={flows} positions={positions} stepKey={`${lesson.id}-${stepIndex}`} />
 
           {stepNodes.map((n) => (
-            <SceneNode key={n.id} node={n} pos={positions[n.id]} scale={camera.scale * userZoom} />
+            <SceneNode key={n.id} node={n} pos={positions[n.id]} scale={camera.scale * userZoom} focused={focus?.label === n.label} />
           ))}
 
           {notes.map((note, i) => (
@@ -258,6 +270,15 @@ export default function Stage({ lesson, step, stepIndex, mode, onZoomChange, chi
           ))}
         </div>
 
+        {focus && (
+          <div className="diagram-focus">
+            <button type="button" aria-label="Close component details" onClick={() => setFocus(null)}>×</button>
+            <span className="df-kind">{focus.kind || 'component'}</span>
+            <strong>{focus.label}</strong>
+            {focus.sub && <p>{focus.sub}</p>}
+            <p className="diagram-focus-hint">Click any box in the scene to inspect it · drag to pan</p>
+          </div>
+        )}
         <div className="diagram-caption">{step.title}</div>
         <div className="diagram-zoom">
           <button type="button" aria-label="Zoom out" onClick={() => setUserZoom((z) => clamp(z - 0.15, 0.55, 1.9))}>
@@ -285,14 +306,17 @@ export default function Stage({ lesson, step, stepIndex, mode, onZoomChange, chi
   );
 }
 
-function SceneNode({ node, pos, scale }) {
+function SceneNode({ node, pos, scale, focused }) {
   if (!pos) return null;
   const compact = node.kind === 'chip';
   const icon = node.icon || (node.kind === 'llm' ? 'sparkle' : node.kind === 'db' ? 'database' : node.kind === 'server' ? 'server' : node.kind === 'agent' ? 'robot' : 'cube');
   return (
     <div
-      className="node visible"
+      className={'node visible' + (focused ? ' is-focused' : '')}
       data-kind={node.kind}
+      data-label={node.label}
+      data-sub={node.sub || node.time || ''}
+      title={node.sub || node.label}
       data-tone={node.tone}
       data-status={node.status}
       style={{ left: pos.x, top: pos.y }}

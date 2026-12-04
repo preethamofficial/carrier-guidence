@@ -7,7 +7,7 @@ import { concepts, lessonIndex } from './course.js';
 export const exams = [
   {
     id: 'cft-az-101',
-    code: 'CFT-AZ-101',
+    code: 'KNQ-AZ-101',
     title: 'Azure Cloud Practitioner',
     level: 'Fundamentals',
     questions: 40,
@@ -19,7 +19,7 @@ export const exams = [
   },
   {
     id: 'cft-ai-201',
-    code: 'CFT-AI-201',
+    code: 'KNQ-AI-201',
     title: 'AI Agents & LLM Engineer',
     level: 'Associate',
     questions: 40,
@@ -31,7 +31,7 @@ export const exams = [
   },
   {
     id: 'cft-ops-201',
-    code: 'CFT-OPS-201',
+    code: 'KNQ-OPS-201',
     title: 'AIOps & MLOps Practitioner',
     level: 'Associate',
     questions: 40,
@@ -43,7 +43,7 @@ export const exams = [
   },
   {
     id: 'cft-dso-301',
-    code: 'CFT-DSO-301',
+    code: 'KNQ-DSO-301',
     title: 'DevOps & DevSecOps Engineer',
     level: 'Professional',
     questions: 50,
@@ -55,7 +55,7 @@ export const exams = [
   },
   {
     id: 'cft-dsa-201',
-    code: 'CFT-DSA-201',
+    code: 'KNQ-DSA-201',
     title: 'Data Structures & Algorithms Practitioner',
     level: 'Associate',
     questions: 50,
@@ -67,7 +67,7 @@ export const exams = [
   },
   {
     id: 'cft-sys-301',
-    code: 'CFT-SYS-301',
+    code: 'KNQ-SYS-301',
     title: 'System Design Engineer',
     level: 'Professional',
     questions: 50,
@@ -79,7 +79,7 @@ export const exams = [
   },
   {
     id: 'cft-pm-201',
-    code: 'CFT-PM-201',
+    code: 'KNQ-PM-201',
     title: 'Project Management Practitioner',
     level: 'Associate',
     questions: 40,
@@ -91,7 +91,7 @@ export const exams = [
   },
   {
     id: 'cft-lc-201',
-    code: 'CFT-LC-201',
+    code: 'KNQ-LC-201',
     title: 'SDLC & ADLC Practitioner',
     level: 'Associate',
     questions: 40,
@@ -103,7 +103,7 @@ export const exams = [
   },
   {
     id: 'cft-arc-201',
-    code: 'CFT-ARC-201',
+    code: 'KNQ-ARC-201',
     title: 'Networking, APIs & Architecture Practitioner',
     level: 'Associate',
     questions: 40,
@@ -313,7 +313,7 @@ export function certificateCode(examCode, name, score, timestamp) {
   const payload = `${examCode}|${name}|${score}|${timestamp}`;
   let h = 5381;
   for (let i = 0; i < payload.length; i += 1) h = (h * 33) ^ payload.charCodeAt(i);
-  return `CFT-${examCode.replace('CFT-', '')}-${(h >>> 0).toString(36).toUpperCase().padStart(7, '0')}`;
+  return `KNQ-${examCode.replace('KNQ-', '')}-${(h >>> 0).toString(36).toUpperCase().padStart(7, '0')}`;
 }
 
 export function formatClock(seconds) {

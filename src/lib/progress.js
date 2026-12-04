@@ -79,7 +79,7 @@ export function getLast() {
 }
 
 export function getSettings() {
-  return read(SETTINGS_KEY, { theme: 'light', palette: 'ocean', size: 'm', reduceMotion: false });
+  return read(SETTINGS_KEY, { theme: 'dark', palette: 'violet', size: 'm', reduceMotion: false });
 }
 
 export function saveSettings(patch) {

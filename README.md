@@ -1,123 +1,142 @@
-# AI Atlas — independent recreation
+# Kinetiq — Engineering intelligence, visually
 
-A complete, independently runnable recreation of the publicly accessible
-**AI Atlas** application at <https://aiatlas.codefirsttech.ai/> (designed &
-developed by [Code First Technologies](https://codefirsttech.ai)).
+An interactive engineering academy: 216 animated lessons across AI agents,
+cloud architecture, DevOps, system design and algorithms, with a cloud design
+lab, nine certification exams, a credentials wallet and printable certificates.
 
-The app is a visual learning platform: 216 animated, narrated lessons across
-11 concepts, three "story" lessons with switchable modes, a cloud design
-playground (Azure and AWS), nine certification exams with scoring and local
-certificates, certificate verification, and a practice arena ("KevvuTest").
+Kinetiq is a **rebranded, independently built learning platform**. Its content
+structure and lesson material were researched from the publicly accessible
+[AI Atlas](https://aiatlas.codefirsttech.ai/) site (designed by Code First
+Technologies) and reimplemented with an original identity, interface and
+architecture. It is not affiliated with, endorsed by or presented as an official
+product of that company.
 
-Everything runs in the browser. There is no server, no account, no API key and
-no tracking. Progress, exam attempts and playground designs are stored in
+Everything runs in the browser: no server, no account, no API keys, no tracking.
+Progress, exam attempts, certificates and playground designs are stored in
 `localStorage` on the device.
+
+## Brand
+
+| | |
+| --- | --- |
+| **Name** | Kinetiq |
+| **Tagline** | Engineering intelligence |
+| **Mark** | A gradient "signal gate": two chevrons firing a node out of an orbit |
+| **Palette** | Violet `#7c5cff` → indigo `#5b6cff` → cyan `#22d3ee`; ink `#07090f` in dark, `#f6f7fb` in light |
+| **Type** | Space Grotesk (display), Inter (UI), JetBrains Mono (codes) |
+| **Assets** | `public/favicon.svg`, `src/components/Logo.jsx` (inline SVG, no image files) |
 
 ## Run locally
 
 ```bash
 npm install
 npm run dev        # http://127.0.0.1:5173
+npm run build      # static build in dist/
+npm run preview    # serve the production build
 ```
 
-Production build:
-
-```bash
-npm run build      # outputs static files to dist/
-npm run preview    # serve the production build locally
-```
-
-Requirements: Node.js 18+.
+Requires Node.js 18+.
 
 ## Routes
 
 | Route | Page |
 | --- | --- |
-| `#/` | Home: hero, concept grid, featured modules, search |
-| `#/stories` | Story concepts and the three story lessons |
-| `#/<lesson-slug>/<scene>` | Lesson player (scene 1-based) |
-| `#/playground/azure` | Azure design playground |
-| `#/playground/aws` | AWS design playground |
+| `#/` | Home: hero, learning tracks, 65 module cards, progress |
+| `#/stories` | Story concepts |
+| `#/<lesson-slug>/<scene>` | Lesson player (scene 1-based, interactive diagram) |
+| `#/playground/azure` | Azure design lab |
+| `#/playground/aws` | AWS design lab |
 | `#/exam` | Certification catalogue |
-| `#/exam/<exam-id>` | Exam brief, sections, start / practice |
-| `#/exam/<exam-id>/take` | Timed exam runner, results and answer review |
+| `#/exam/<exam-id>` | Exam brief and start / practice |
+| `#/exam/<exam-id>/take` | Timed exam, results, answer review and certificate |
+| `#/certificates` | Credentials wallet: every stored attempt and certificate |
 | `#/verify?code=<code>` | Certificate verification |
-| `#/kevvutest` | Practice arena with instant feedback |
+| `#/kevvutest` | Practice studio with instant feedback |
+| anything else | Not-found page |
 
-Unknown routes render a "not found" page with links back into the course.
+## Features
 
-## Content and data
+**Learning**
+- 216 lessons / 65 modules / 11 tracks / 1890 scenes, progress per lesson module.
+- Scene stage: animated request paths, zones, notes, metrics, legend,
+  pan/zoom, and **click any component to inspect it**.
+- Step timeline, keyboard navigation, autoplay, narration via Web Speech API.
+- Search across concepts, modules and lessons (`/` shortcut).
+- Story lessons with a mode switch that re-renders the scene.
 
-`src/data/course.json` holds the concept → module → lesson structure and each
-lesson's metadata (title, summary, minutes, level, scene count, goals,
-takeaways, story flag). `src/data/lessons/*.js` are the 216 lesson scene
-modules (cast, steps, flows, zones, notes, metrics, final takeaways).
+**Credentials (preserved and improved)**
+- Nine exams with a timed runner, question palette, flags, submit
+  confirmation, /1000 scaled scoring and answer review.
+- Every attempt is stored locally with its id, score, date and certificate
+  code. Previously issued codes remain valid and are still listed.
+- New branded certificate: learner name, course, level, score, issue date and
+  certificate ID, with **Download / print certificate** (print-isolated page),
+  **Copy verify link** and **Verify** actions.
+- Credentials wallet lists all attempts (earned and not yet passed) without
+  claiming a pass that did not happen.
+- Verification page resolves codes issued in this browser; the page states
+  plainly that this build verifies locally.
 
-Both were extracted from the reference site's own public material: its
-`/llms.txt` index and the 216 lazily loaded lesson modules it serves. No
-private endpoints, accounts or credentials were used. The lesson text, example
-stories and structure are the work of Code First Technologies; this repository
-is an independent recreation built for study and demonstration and is not
-affiliated with or endorsed by them.
+**Design labs** — Azure (~55 resources) and AWS (~40) catalogues, nesting,
+connections, properties, checks, templates, export, build guide, undo/redo.
 
-## Project structure
+**Practice studio** — pick a path, filter by concept, 5/10/20 questions,
+instant feedback with lesson links.
+
+## 3D and motion
+
+- `three` + `@react-three/fiber` render the hero intelligence graph
+  (`src/components/Scene3D.jsx`), lazy-loaded in its own chunk and only mounted
+  after a WebGL capability probe.
+- If WebGL is unavailable, the context is lost, no frame is presented within
+  ~3 s, or the user prefers reduced motion, the hero falls back to a
+  theme-aware SVG agent diagram (`HeroVisual.jsx`).
+- Motion respects `prefers-reduced-motion` and the in-app reduced-motion
+  setting; all other animation is CSS-based.
+
+## Architecture
 
 ```
-index.html
+index.html                  static splash, fonts, theme bootstrap
 vite.config.js
-public/favicon.svg
 src/
-  main.jsx            app entry
-  App.jsx             route → page mapping, theme application
-  styles/global.css   design tokens, components, responsive + print rules
+  main.jsx                  mount + splash hand-over
+  App.jsx                   routing, theme, error boundary, suspense
+  styles/global.css         base system and page styles
+  styles/brand.css          Kinetiq tokens, premium surfaces, print rules
   lib/
-    router.js         hash router (useRoute, href, navigate)
-    course.js         course totals, lookup, neighbours, progress helpers
-    search.js         lesson/module/concept search
-    progress.js       localStorage: lesson progress, settings, exam results
-    exam.js           9 exam definitions, question generation, scoring
-    playground-data.js Azure/AWS resource catalogs, templates, checks
+    router.js               hash router
+    course.js               course structure helpers
+    search.js               search index
+    progress.js             localStorage progress/settings/exam results
+    exam.js                 exam catalogue, generation, scoring, codes
+    playground-data.js      Azure/AWS catalogues, templates, checks
   components/
-    Header.jsx        top bar, playground menu, mobile bottom nav
-    Footer.jsx        footer, cookie settings, verify link
-    Icon.jsx          inline SVG icon set
-    Avatar.jsx        brand mark
-    SearchBox.jsx     search input with "/" shortcut
-    CourseSidebar.jsx concept/module/lesson navigation with progress
-    ScenePanel.jsx    scene step text, flow list, timeline
-    Stage.jsx         SVG scene renderer (nodes, flows, zones, notes, metrics)
-    HeroVisual.jsx    animated home hero diagram
-    AppearancePanel.jsx theme, palette, text size, motion
-    ConsentBanner.jsx cookie notice stored locally
+    Header.jsx, Footer.jsx, Logo.jsx, Loading.jsx
+    Hero3D.jsx, Scene3D.jsx, HeroVisual.jsx
+    Certificate.jsx         branded certificate + print/verify actions
+    Stage.jsx, ScenePanel.jsx, CourseSidebar.jsx, SearchBox.jsx
+    ErrorBoundary.jsx, AppearancePanel.jsx, ConsentBanner.jsx, Icon.jsx
   pages/
-    Home.jsx  Lesson.jsx  Stories.jsx
-    Playground.jsx  ExamList.jsx  ExamDetail.jsx  ExamRunner.jsx
-    Verify.jsx  Practice.jsx  NotFound.jsx
-docs/RESEARCH.md      research notes, feature checklist, limitations
+    Home, Lesson, Stories, Playground, ExamList, ExamDetail, ExamRunner,
+    Certificates, Verify, Practice, NotFound
+  data/
+    course.json             11 concepts, 65 modules, 216 lessons
+    lessons/*.js            216 lesson scene modules
+docs/RESEARCH.md            research log, feature checklist, limitations
 ```
 
-## Tech
+## Notes and limitations
 
-- React 18 + Vite 5 (no router, state, UI or styling dependencies).
-- Hash routing so the built site works on any static host.
-- Scenes are rendered as SVG/CSS 2.5D diagrams with an auto-fit camera,
-  animated flow dots, zones, notes, metrics and an optional narration via the
-  browser's Web Speech API.
-- All content, exams, certificates and playground designs work offline.
-
-## Notes and known limitations
-
-- The reference's exam question bank, proctoring, email verification and
-  server-side certificate register are proprietary and not publicly
-  accessible. This build generates exam questions deterministically from the
-  lessons' authored takeaways, scores them locally, and issues a local
-  certificate code; verification therefore only finds credentials issued in
-  the same browser.
-- Narration uses the browser's speech synthesis rather than the reference's
-  pre-recorded voice, so voice availability and quality depend on the OS.
-- Scene layouts are reconstructed from the published scene data; a few dense
-  scenes place nodes or notes closer together than the original.
-- The original app's account features, cloud progress sync and server
-  analytics are out of scope (no backend is available).
-
-See `docs/RESEARCH.md` for the full inspection log and feature checklist.
+- Exam questions are generated from lesson takeaways, so wording differs from
+  the reference's proprietary bank; proctoring and email verification are not
+  reproducible without that backend.
+- Certificates are issued and stored per browser. Verification is local by
+  design and the UI says so; clearing site data removes them (export the PDF
+  to keep a copy).
+- The 3D hero requires WebGL. On devices without it (or in a background/
+  minimised window) the SVG fallback is shown instead.
+- The 3D chunk is ~820 kB raw / ~221 kB gzipped and is loaded lazily, never on
+  first paint.
+- Content structure and lesson text originate from the reference site; see
+  `docs/RESEARCH.md` for attribution and scope.

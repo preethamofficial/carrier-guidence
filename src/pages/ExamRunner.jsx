@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
+import Certificate from '../components/Certificate.jsx';
 import { href, navigate } from '../lib/router.js';
 import { buildExam, certificateCode, formatClock, getExam, scoreExam } from '../lib/exam.js';
 import { saveExamResult } from '../lib/progress.js';
@@ -127,9 +128,9 @@ export default function ExamRunner({ examId }) {
           </p>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 16 }}>
             {result.passed && (
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}>
-                <Icon name="download" size={14} /> Print / save certificate
-              </button>
+              <a className="btn btn-primary btn-sm" href={"#/certificates"}>
+                <Icon name="award" size={14} /> Open my credentials
+              </a>
             )}
             <a className="btn btn-ghost btn-sm" href={href(`/verify?code=${encodeURIComponent(result.code)}`)}>
               <Icon name="shield" size={14} /> Verify certificate
@@ -139,25 +140,7 @@ export default function ExamRunner({ examId }) {
           </div>
         </div>
 
-        {result.passed && (
-          <div className="certificate" style={{ marginTop: 16 }}>
-            <div className="cert-kicker">Code First Technologies · AI Atlas Certification</div>
-            <h2>{exam.title}</h2>
-            <div className="cert-name">{result.name}</div>
-            <p style={{ marginTop: 4, color: '#475569', fontSize: '0.88rem' }}>
-              has passed the {exam.code} examination with a scaled score of {result.score}/1000.
-            </p>
-            <div className="cert-meta">
-              <span><strong>Credential</strong> {exam.code}</span>
-              <span><strong>Issued</strong> {new Date(result.date).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-              <span><strong>Level</strong> {exam.level}</span>
-            </div>
-            <div className="cert-code">{result.code}</div>
-            <p style={{ fontSize: '0.68rem', color: '#64748b', marginTop: 6 }}>
-              Verify this credential at /#/verify · issued by this local AI Atlas build.
-            </p>
-          </div>
-        )}
+        <Certificate result={result} />
 
         <div className="card" style={{ marginTop: 16 }}>
           <h2>Section performance</h2>

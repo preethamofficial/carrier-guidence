@@ -185,3 +185,48 @@ unauthorised.
   page, not-found route, and a 390 px mobile layout.
 - Console checked after each flow; the only messages observed were Vite HMR
   notices. No failed asset requests.
+
+## 9. Rebrand and premium rebuild (Kinetiq)
+
+The second iteration replaces the initial visual identity with an original
+product: **Kinetiq**. Nothing from the reference's brand is used in the UI;
+the original lesson content and structure remain attributed here.
+
+**Identity**
+- Name "Kinetiq" (kinetic + IQ), tagline "Engineering intelligence".
+- Original mark: gradient tile with two chevrons firing a node out of an orbit,
+  drawn as inline SVG in `src/components/Logo.jsx` and `public/favicon.svg`.
+- Palette: violet → indigo → cyan gradient, near-black ink, glass navigation.
+- Type: Space Grotesk display, Inter UI, JetBrains Mono for codes.
+- Dark theme is the default; light theme and three accent palettes remain in the
+  Appearance panel. Tokens live in `src/styles/brand.css`.
+
+**What changed**
+- Every screen was restyled through a brand layer (navigation, hero, cards,
+  filters, lesson chrome, exam runner, playground, footer, empty states).
+- New pages/components: `Certificates` (credentials wallet), `Certificate`
+  (shared renderer with print, verification link and copy), `Loading` (branded
+  splash), `ErrorBoundary`, `Hero3D`/`Scene3D` (three.js hero), new
+  `HeroVisual` SVG fallback, new `Logo`.
+- The stage is now inspectable: clicking any component in a scene opens a focus
+  card and highlights the node, on top of pan/zoom and animated flows.
+- Static boot splash in `index.html` hands over to React without a white flash.
+
+**Certificate preservation**
+- Stored results keep their original shape (`id`, `examId`, `code`, `score`,
+  `passed`, `date`, `name`, `questions`, `answers`, `perQuestion`) and storage
+  keys (`atlas:exams`) so previously issued credentials are untouched.
+- New codes use the `KNQ-` prefix; existing `CFT-` codes still verify because
+  verification is a lookup of the stored attempt.
+- A certificate for a failed attempt is rendered as an "Attempt record" and
+  never claims a pass.
+- Print CSS isolates exactly the certificate area for PDF export.
+
+**3D decisions**
+- `three` + `@react-three/fiber`, confined to one lazy chunk.
+- Mounted only after a WebGL probe, with a 3.2 s watchdog and a
+  `webglcontextlost` fallback to the SVG hero; reduced motion never mounts it.
+- During verification the browser window was covered, so WebGL could not
+  present frames and the fallback path was the one exercised (confirmed in the
+  DOM). The 3D scene itself was code-reviewed and built, but not visually
+  verified on a visible GPU surface.

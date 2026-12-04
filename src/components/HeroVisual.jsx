@@ -1,103 +1,83 @@
-const nodes = [
-  { id: 'you', label: 'You', x: 88, y: 214, tone: '#2563eb', icon: 'person' },
-  { id: 'llm', label: 'LLM', x: 252, y: 92, tone: '#7c3aed', icon: 'spark' },
-  { id: 'agent', label: 'Agent', x: 436, y: 126, tone: '#0d9488', icon: 'robot' },
-  { id: 'mcp', label: 'MCP server', x: 498, y: 270, tone: '#ea580c', icon: 'plug' },
-  { id: 'memory', label: 'Memory', x: 302, y: 312, tone: '#db2777', icon: 'db' },
-  { id: 'azure', label: 'Azure', x: 128, y: 330, tone: '#0891b2', icon: 'cloud' },
+/**
+ * Lightweight, theme-aware hero visual. Used as the Suspense/WebGL fallback for
+ * the three-dimensional scene, and as the whole hero on reduced-motion devices.
+ */
+const NODES = [
+  { id: 'you', label: 'You', x: 92, y: 214 },
+  { id: 'llm', label: 'LLM', x: 254, y: 92 },
+  { id: 'agent', label: 'Agent', x: 402, y: 176 },
+  { id: 'tool', label: 'Tool call', x: 312, y: 300 },
+  { id: 'memory', label: 'Memory', x: 156, y: 332 },
+  { id: 'cloud', label: 'Cloud', x: 470, y: 316 },
 ];
 
-const edges = [
-  ['you', 'llm'],
-  ['llm', 'agent'],
-  ['agent', 'mcp'],
-  ['agent', 'memory'],
-  ['memory', 'azure'],
-  ['azure', 'you'],
+const EDGES = [
+  ['you', 'llm', 'goal'],
+  ['llm', 'agent', 'plan'],
+  ['agent', 'tool', 'invoke'],
+  ['tool', 'agent', 'result'],
+  ['agent', 'memory', ''],
+  ['agent', 'cloud', 'deploy'],
+  ['you', 'memory', ''],
+  ['llm', 'tool', ''],
 ];
 
-const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
 
-function iconFor(kind, color) {
-  if (kind === 'person') return <circle cx="0" cy="0" r="3.2" fill={color} />;
-  if (kind === 'spark') return <path d="M0 -5l1.5 3.5L5 0 1.5 1.5 0 5-1.5 1.5-5 0-1.5-3.5z" fill={color} />;
-  if (kind === 'robot')
-    return (
-      <>
-        <rect x="-4.4" y="-3.2" width="8.8" height="6.4" rx="1.8" fill="none" stroke={color} strokeWidth="1.3" />
-        <circle cx="-1.8" cy="0" r="0.9" fill={color} />
-        <circle cx="1.8" cy="0" r="0.9" fill={color} />
-      </>
-    );
-  if (kind === 'plug')
-    return <path d="M-3 3v-3a3 3 0 016 0v3M-1.5 -3v-2M1.5 -3v-2" fill="none" stroke={color} strokeWidth="1.3" strokeLinecap="round" />;
-  if (kind === 'db')
-    return (
-      <>
-        <ellipse cx="0" cy="-2.2" rx="4" ry="1.6" fill="none" stroke={color} strokeWidth="1.2" />
-        <path d="M-4-2.2v4.4c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6v-4.4" fill="none" stroke={color} strokeWidth="1.2" />
-      </>
-    );
-  return <path d="M-3.4 3.4a2.8 2.8 0 01-.4-5.5A3.9 3.9 0 014 2.9 2.8 2.8 0 013.6 3.4z" fill="none" stroke={color} strokeWidth="1.2" />;
-}
-
-/** Hero diagram: an animated agent loop drawn as a light network. */
 export default function HeroVisual() {
   return (
-    <div className="hero-visual">
-      <svg viewBox="0 0 600 400" role="img" aria-label="An agent loop between you, an LLM, an agent, an MCP server, memory and Azure">
+    <div className="hero-fallback">
+      <svg viewBox="0 0 600 430" role="img" aria-label="An agent loop between you, an LLM, an agent, a tool, memory and the cloud">
         <defs>
-          <radialGradient id="hvGlow" cx="50%" cy="30%" r="70%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          <linearGradient id="hvEdge" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--kq-violet)" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="var(--kq-cyan)" stopOpacity="0.55" />
+          </linearGradient>
+          <radialGradient id="hvCore" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--kq-cyan)" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="var(--kq-violet)" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <ellipse cx="300" cy="180" rx="250" ry="160" fill="url(#hvGlow)" />
-        <circle cx="300" cy="200" r="152" fill="none" stroke="var(--line)" strokeDasharray="4 8" />
-        <circle cx="300" cy="200" r="100" fill="none" stroke="var(--line)" strokeDasharray="3 7" />
 
-        {edges.map(([from, to], i) => {
+        <circle cx="300" cy="215" r="168" fill="url(#hvCore)" opacity="0.55" />
+        <circle cx="300" cy="215" r="150" fill="none" stroke="var(--line)" strokeDasharray="2 8" />
+        <circle cx="300" cy="215" r="108" fill="none" stroke="var(--line)" strokeDasharray="2 10" />
+
+        {EDGES.map(([from, to, label]) => {
           const a = byId[from];
           const b = byId[to];
-          const mx = (a.x + b.x) / 2 + (i % 2 === 0 ? 20 : -20);
-          const my = (a.y + b.y) / 2 + (i % 3 === 0 ? -24 : 16);
-          const d = `M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`;
+          const mx = (a.x + b.x) / 2;
+          const my = (a.y + b.y) / 2;
           return (
             <g key={`${from}-${to}`}>
-              <path d={d} fill="none" stroke="var(--line-strong)" strokeWidth="1.4" strokeDasharray="5 6">
-                <animate attributeName="stroke-dashoffset" from="44" to="0" dur={`${3.2 + i * 0.4}s`} repeatCount="indefinite" />
-              </path>
-              <circle r="3.2" fill={a.tone} opacity="0.85">
-                <animateMotion dur={`${3.6 + i * 0.5}s`} repeatCount="indefinite" path={d} />
-              </circle>
+              <path
+                d={`M${a.x} ${a.y} Q${mx} ${my - 26} ${b.x} ${b.y}`}
+                fill="none"
+                stroke="url(#hvEdge)"
+                strokeWidth="1.4"
+                strokeDasharray="6 7"
+                className="hv-edge"
+                opacity="0.85"
+              />
+              {label && <text x={mx} y={my - 30} textAnchor="middle" className="hv-edge-label">{label}</text>}
             </g>
           );
         })}
 
-        {nodes.map((n) => {
-          const w = n.label.length * 6.8 + 48;
-          return (
-            <g key={n.id} transform={`translate(${n.x} ${n.y})`}>
-              <rect
-                x={-w / 2}
-                y="-15"
-                width={w}
-                height="30"
-                rx="15"
-                className="hv-chip"
-                style={{ filter: 'drop-shadow(0 6px 12px rgba(15,23,42,0.08))' }}
-              />
-              <g transform={`translate(${-w / 2 + 17} 0)`}>{iconFor(n.icon, n.tone)}</g>
-              <text x={-w / 2 + 30} y="4" fill="var(--ink-2)" style={{ fontSize: 11.5, fontWeight: 700 }}>
-                {n.label}
-              </text>
-            </g>
-          );
-        })}
+        <g className="hv-core-group">
+          <circle cx="300" cy="215" r="26" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.6" />
+          <circle cx="300" cy="215" r="9" fill="var(--accent)" className="hv-pulse" />
+        </g>
+
+        {NODES.map((n, i) => (
+          <g key={n.id} className="hv-node" style={{ animationDelay: `${i * 0.4}s` }}>
+            <rect x={n.x - 46} y={n.y - 17} width="92" height="34" rx="11" fill="var(--surface)" stroke="var(--line-strong)" />
+            <circle cx={n.x - 30} cy={n.y} r="4" fill={i % 2 ? 'var(--kq-cyan)' : 'var(--kq-violet)'} />
+            <text x={n.x + 6} y={n.y + 4} textAnchor="middle" className="hv-node-label">{n.label}</text>
+          </g>
+        ))}
       </svg>
-      <div className="diagram-hint" style={{ bottom: 10 }}>
-        agents · tools · memory · cloud
-      </div>
+      <p className="hero-fallback-note">Static diagram · 3D agent graph unavailable on this device</p>
     </div>
   );
 }

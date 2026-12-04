@@ -3,30 +3,58 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>AI Atlas: Learn AI Agents, LLMs &amp; Azure, Visually</title>
+    <title>Kinetiq — Engineering intelligence, visually</title>
     <meta
       name="description"
-      content="Animated, narrated lessons on AI agents, LLMs, MCP, Azure, AIOps and MLOps, DevOps, system design, algorithms, project management, SDLC and networking — each explained with a real-world example."
+      content="Kinetiq is an interactive engineering academy: animated lessons on AI agents, LLMs, cloud architecture, DevOps, system design and algorithms, plus certification exams, printable certificates and a cloud design lab."
     />
-    <meta name="theme-color" content="#f4f8fc" />
+    <meta name="theme-color" content="#07090f" />
+    <meta property="og:title" content="Kinetiq — Engineering intelligence, visually" />
+    <meta property="og:description" content="Animated, interactive lessons on AI agents, cloud and system design, with certification exams and verifiable certificates." />
+    <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <script>
       try {
         var s = JSON.parse(localStorage.getItem('atlas:settings') || '{}');
-        if (s.theme) document.documentElement.dataset.theme = s.theme;
+        var theme = s.theme || 'dark';
+        if (theme === 'system') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
         if (s.palette) document.documentElement.dataset.palette = s.palette;
         if (s.size) document.documentElement.dataset.size = s.size;
-      } catch (e) {}
+        if (s.reduceMotion) document.documentElement.dataset.reduceMotion = 'true';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
     </script>
+    <style>
+      #boot {
+        position: fixed; inset: 0; display: grid; place-items: center; background: #07090f;
+        font-family: 'Space Grotesk', system-ui, sans-serif; color: #e9ecf5; z-index: 999;
+      }
+      #boot .b-mark { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg,#8b5cff,#5b6cff 55%,#1fd8e6); }
+      #boot .b-word { margin-top: 14px; letter-spacing: .22em; font-size: .72rem; text-transform: uppercase; color: #8e9ab8; }
+      @media (prefers-reduced-motion: no-preference) {
+        #boot .b-mark { animation: bootPulse 1.6s ease-in-out infinite; }
+      }
+      @keyframes bootPulse { 50% { transform: scale(1.08); box-shadow: 0 12px 40px rgba(124,92,255,.5); } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot" aria-hidden="true">
+      <div style="display:grid;justify-items:center">
+        <div class="b-mark"></div>
+        <div class="b-word">Kinetiq</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
