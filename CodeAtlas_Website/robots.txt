@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /offline.html
-
-Sitemap: https://codeatlas-career-guidance.onrender.com/sitemap.xml
